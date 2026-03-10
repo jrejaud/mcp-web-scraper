@@ -6,3 +6,5 @@ export * from './scrape-as-markdown-tool';
 export * from './list-whitelisted-ips-tool';
 export * from './add-whitelisted-ips-tool';
 export * from './remove-whitelisted-ip-tool';
+export * from './get-traffic-tool';
+export * from './get-subscriptions-tool';

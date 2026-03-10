@@ -11,6 +11,8 @@ import {
   ListWhitelistedIpsTool,
   AddWhitelistedIpsTool,
   RemoveWhitelistedIpTool,
+  GetTrafficTool,
+  GetSubscriptionsTool,
 } from './tools';
 
 export class ScraperAPIMCPServer {
@@ -67,6 +69,8 @@ export class ScraperAPIMCPServer {
       ListWhitelistedIpsTool.register({ server: this.server, proxyClient: this.proxyClient });
       AddWhitelistedIpsTool.register({ server: this.server, proxyClient: this.proxyClient });
       RemoveWhitelistedIpTool.register({ server: this.server, proxyClient: this.proxyClient });
+      GetTrafficTool.register({ server: this.server, proxyClient: this.proxyClient });
+      GetSubscriptionsTool.register({ server: this.server, proxyClient: this.proxyClient });
     }
   }
 
