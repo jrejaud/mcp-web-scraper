@@ -1,6 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ProxyApiClient } from '../clients/proxy-api-client';
 
+const formatBytes = (bytes: number): string => {
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
+  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(2)} MB`;
+  if (bytes >= 1e3) return `${(bytes / 1e3).toFixed(2)} KB`;
+  return `${bytes} B`;
+};
+
 export class GetSubscriptionsTool {
   static register = ({ server, proxyClient }: { server: McpServer; proxyClient: ProxyApiClient }) => {
     server.tool(
@@ -16,28 +23,23 @@ export class GetSubscriptionsTool {
           };
         }
 
-        const formatBytes = (bytes: number): string => {
-          if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
-          if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(2)} MB`;
-          if (bytes >= 1e3) return `${(bytes / 1e3).toFixed(2)} KB`;
-          return `${bytes} B`;
-        };
-
         if (Array.isArray(subscriptions)) {
           const formatted = subscriptions.map(sub => {
-            const lines = [
-              `**${sub.service_type || sub.plan_type || 'Subscription'}** (ID: ${sub.id})`,
-              `- Status: ${sub.status}`,
-            ];
-            if (sub.traffic_limit) lines.push(`- Traffic Limit: ${formatBytes(sub.traffic_limit)}`);
-            if (sub.traffic_used !== undefined) lines.push(`- Traffic Used: ${formatBytes(sub.traffic_used)}`);
-            if (sub.valid_from) lines.push(`- Valid From: ${sub.valid_from}`);
-            if (sub.valid_to) lines.push(`- Valid To: ${sub.valid_to}`);
+            const lines: string[] = [];
+            for (const [key, value] of Object.entries(sub)) {
+              if (value === null || value === undefined) continue;
+              // Format byte values for known traffic fields
+              if (typeof value === 'number' && (key.includes('traffic') || key.includes('bytes'))) {
+                lines.push(`- **${key}:** ${formatBytes(value)}`);
+              } else {
+                lines.push(`- **${key}:** ${value}`);
+              }
+            }
             return lines.join('\n');
           });
 
           return {
-            content: [{ type: 'text', text: formatted.join('\n\n') }],
+            content: [{ type: 'text', text: `**Subscriptions:**\n\n${formatted.join('\n\n---\n\n')}` }],
           };
         }
 
